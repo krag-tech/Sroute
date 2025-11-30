@@ -1,2 +1,4 @@
-index.php
-/vendor/
+/vendor
+/node_modules
+.DS_Store
+/examples

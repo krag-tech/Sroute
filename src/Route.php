@@ -1,149 +1,36 @@
 <?php
 
-namespace KenuraRGunarathna\Sroute;
-
-# URI - Uniform Resource Identifier
+namespace Krag\Sroute;
 
 class Route
 {
-
-    public array $urls;
-
-    public string $requestMethod;
-    public string $requestURI;
-    public string $requestFile;
-
+    public string $method;
     public string $uri;
-    public string $callback;
+    /**
+     * @var callable|string
+     */
+    public $callback;
+    public ?string $classMethod;
+    public array $middleware = [];
+    public ?string $name = null;
 
-    public function __destruct()
+    public function __construct(string $method, string $uri, $callback, ?string $classMethod = null)
     {
-        # 404 page error
-        if (!array_key_exists($this->requestURI, $this->urls)) {
-            echo "404 : page not found";
-            return true;
-        }
-    }
-
-    public function get(string $uri, string $callback)
-    {
+        $this->method = $method;
         $this->uri = $uri;
         $this->callback = $callback;
-
-        $this->requestMethod = $_SERVER['REQUEST_METHOD'];
-        $this->requestURI = $_SERVER['REQUEST_URI'];
-        $this->requestFile = "./views/" . $callback;
-
-        $this->urls[$uri] = $callback;
-
-        if ($this->requestMethod != "GET") {
-            echo "Invalid method";
-            return true;
-        }
-
-        return $this->viewFile();
-    }
-    public function post(string $uri, string  $callback)
-    {
-        $this->uri = $uri;
-        $this->callback = $callback;
-
-        $this->requestMethod = $_SERVER['REQUEST_METHOD'];
-        $this->requestURI = $_SERVER['REQUEST_URI'];
-        $this->requestFile = "./views/" . $callback;
-
-        $this->urls[$uri] = $callback;
-
-        if ($this->requestMethod != "POST") {
-            echo "Invalid method";
-            return true;
-        }
-
-        return $this->viewFile();
-    }
-    public function put(string $uri, string $callback)
-    {
-        $this->uri = $uri;
-        $this->callback = $callback;
-
-        $this->requestMethod = $_SERVER['REQUEST_METHOD'];
-        $this->requestURI = $_SERVER['REQUEST_URI'];
-        $this->requestFile = "./views/" . $callback;
-
-        $this->urls[$uri] = $callback;
-
-        if ($this->requestMethod != "PUT") {
-            echo "Invalid method";
-            return true;
-        }
-
-        return $this->viewFile();
-    }
-    public function patch(string $uri, string  $callback)
-    {
-        $this->uri = $uri;
-        $this->callback = $callback;
-
-        $this->requestMethod = $_SERVER['REQUEST_METHOD'];
-        $this->requestURI = $_SERVER['REQUEST_URI'];
-        $this->requestFile = "./views/" . $callback;
-
-        $this->urls[$uri] = $callback;
-
-        if ($this->requestMethod != "PATCH") {
-            echo "Invalid method";
-            return true;
-        }
-
-        return $this->viewFile();
-    }
-    public function delete(string $uri, string $callback)
-    {
-        $this->uri = $uri;
-        $this->callback = $callback;
-
-        $this->requestMethod = $_SERVER['REQUEST_METHOD'];
-        $this->requestURI = $_SERVER['REQUEST_URI'];
-        $this->requestFile = "./views/" . $callback;
-
-        $this->urls[$uri] = $callback;
-
-        if ($this->requestMethod != "DELETE") {
-            echo "Invalid method";
-            return true;
-        }
-
-        return $this->viewFile();
-    }
-    public function options(string $uri, string $callback)
-    {
-        $this->uri = $uri;
-        $this->callback = $callback;
-
-        $this->requestMethod = $_SERVER['REQUEST_METHOD'];
-        $this->requestURI = $_SERVER['REQUEST_URI'];
-        $this->requestFile = "./views/" . $callback;
-
-        $this->urls[$uri] = $callback;
-
-        if ($this->requestMethod != "OPTIONS") {
-            echo "Invalid method";
-            return true;
-        }
-
-        return $this->viewFile();
+        $this->classMethod = $classMethod;
     }
 
-    private function viewFile()
+    public function name(string $name): self
     {
+        $this->name = $name;
+        return $this;
+    }
 
-        if (!file_exists($this->requestFile)) {
-            echo "view file missing - " . $this->requestFile;
-            return true;
-        }
-
-        if ($this->requestURI == $this->uri || $this->requestURI == "/" . $this->uri) {
-            return require $this->requestFile;
-        }
+    public function middleware(array $middleware): self
+    {
+        $this->middleware = array_merge($this->middleware, $middleware);
+        return $this;
     }
 }

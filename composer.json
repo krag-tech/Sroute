@@ -1,11 +1,11 @@
 {
-    "name": "kenura-r-gunarathna/sroute",
+    "name": "krag/sroute",
     "description": "Simple Routing Package",
     "type": "package",
     "license": "MIT",
     "autoload": {
         "psr-4": {
-            "KenuraRGunarathna\\Sroute\\": "src/"
+            "Krag\\Sroute\\": "src/"
         }
     },
     "authors": [
