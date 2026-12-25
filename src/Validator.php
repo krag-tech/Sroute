@@ -20,6 +20,12 @@ class Validator
             $label = ucfirst(str_replace('_', ' ', $field));
             $parts = array_map(fn ($r) => explode(':', $r, 2), explode('|', $list));
             $names = array_column($parts, 0);
+            if (in_array('bool', $names, true)) {
+                // An empty checkbox isn't sent at all.
+                $clean[$field] = is_scalar($value) && ! in_array($value, ['', '0', 'false', 'off', 0, false], true);
+
+                continue;
+            }
             if ($value === null || $value === '') {
                 if (in_array('required', $names, true)) {
                     $errors[$field] = "$label is needed.";
@@ -43,6 +49,7 @@ class Validator
                     'required' => null,
                     'email' => filter_var($value, FILTER_VALIDATE_EMAIL) === false ? "$label is not a valid email address." : null,
                     'int' => filter_var($value, FILTER_VALIDATE_INT) === false ? "$label must be a whole number." : null,
+                    'date' => ! self::isDate((string) $value) ? "$label is not a valid date." : null,
                     'number' => ! is_numeric($value) ? "$label must be a number." : null,
                     'max' => $size > (float) $limit ? "$label can be at most $limit$unit." : null,
                     'min' => $size < (float) $limit ? "$label must be at least $limit$unit." : null,
@@ -66,5 +73,12 @@ class Validator
         }
 
         return $clean;
+    }
+
+    private static function isDate(string $value): bool
+    {
+        $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+
+        return $date !== false && $date->format('Y-m-d') === $value;
     }
 }

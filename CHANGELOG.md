@@ -1,5 +1,10 @@
 # Changes
 
+## 2.1.0
+
+- Added: the checks `date` and `bool`, `$site->setting()` and a `public` folder setting.
+- Added: works when a `.htaccess` sends visitors into a `/public` folder.
+
 ## 2.0.0
 
 A new start. See the [upgrade guide](https://sroute.krag.lk/docs/upgrade/).

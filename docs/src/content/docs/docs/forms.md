@@ -44,7 +44,7 @@ If a check fails, the visitor goes back to the form. `errors` holds the messages
 
 ## Checks
 
-`required`, `email`, `int`, `number`, `min:3`, `max:80` and `in:small,large`. For numbers, `min` and `max` compare the value. For text, they count letters.
+`required`, `email`, `int`, `number`, `date` (2026-01-31), `bool` (a checkbox), `min:3`, `max:80` and `in:small,large`. For numbers, `min` and `max` compare the value. For text, they count letters.
 
 ## The token
 

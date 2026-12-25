@@ -22,22 +22,22 @@ class Site
     private array $apps = [];
 
     /** @var array<string, mixed> */
-    private array $config;
+    protected array $config;
 
     private ?Db $db = null;
 
     /**
      * @param  string  $folder  the folder of the old site, where sroute.php is
-     * @param  array<string, mixed>  $config  used on top of site/config.php
+     * @param  array<string, mixed>  $config  used on top of site/config.php. 'public' is the folder visitors can open, when it isn't $folder
      */
-    public function __construct(private readonly string $folder, array $config = [])
+    public function __construct(public readonly string $folder, array $config = [])
     {
         $file = "$folder/site/config.php";
         $saved = is_file($file) ? require $file : [];
         if (! is_array($saved)) {
             throw new SrouteException('site/config.php must return a list of settings.');
         }
-        $this->config = $config + $saved + ['debug' => false, 'database' => null, 'address' => ''];
+        $this->config = $config + $saved + ['debug' => false, 'database' => null, 'public' => $folder];
         $this->router = new Router;
         $this->views = new Template("$folder/site/views");
         $this->views->filter('link', fn ($path, ...$parts) => $this->link((string) $path, ...$parts));
@@ -73,6 +73,12 @@ class Site
     public function delete(string $path, mixed $handler): Route
     {
         return $this->router->delete($path, $handler);
+    }
+
+    /** A value from site/config.php. */
+    public function setting(string $name, mixed $default = null): mixed
+    {
+        return $this->config[$name] ?? $default;
     }
 
     /** Shows a form and receives it with one page. */
@@ -388,8 +394,13 @@ class Site
         if (preg_match('~(^|/)\.(?!well-known(/|$))|\.\.|\0~', $path) || preg_match('~^/(site|vendor)(/|$)|^/composer\.(json|lock)$|^/sroute\.php$|\.(sqlite3?|db|sql|log|bak|old|ini|inc)$~i', $path)) {
             return false;
         }
-        $file = $this->folder.$path;
+        $file = $this->config['public'].$path;
 
-        return is_file($file) || (is_dir($file) && (is_file("$file/index.php") || is_file("$file/index.html")));
+        if (is_dir($file)) {
+            $file = is_file("$file/index.php") ? "$file/index.php" : "$file/index.html";
+        }
+
+        // The file that is running right now isn't an old page, even when it's called index.php.
+        return is_file($file) && realpath($file) !== realpath(get_included_files()[0]);
     }
 }

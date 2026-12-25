@@ -263,6 +263,14 @@ class SiteTest extends TestCase
         Validator::check(['a' => 'x'], ['a' => 'requird']);
     }
 
+    public function test_dates_and_checkboxes(): void
+    {
+        $rules = ['on' => 'bool', 'off' => 'bool', 'day' => 'date'];
+        $this->assertSame(['on' => true, 'off' => false, 'day' => '2024-02-29'], Validator::check(['on' => '1', 'day' => '2024-02-29'], $rules));
+        $this->expectException(InvalidInput::class);
+        Validator::check(['day' => '2023-02-29'], $rules);
+    }
+
     /** @return list<array{string, list<string>}> */
     public static function oldCode(): array
     {

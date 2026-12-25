@@ -40,6 +40,10 @@ class Request
         $path = explode('?', (string) ($_SERVER['REQUEST_URI'] ?? '/'), 2)[0];
         if ($base !== '' && ($path === $base || str_starts_with($path, $base.'/'))) {
             $path = substr($path, strlen($base));
+        } elseif (str_ends_with($base, '/public')) {
+            // A .htaccess one folder up sends visitors into /public without showing it.
+            $base = substr($base, 0, -7);
+            $path = str_starts_with($path, $base.'/') ? substr($path, strlen($base)) : $path;
         }
 
         return new self($method, $path === '' ? '/' : $path, $_GET, $body, $headers, $base);

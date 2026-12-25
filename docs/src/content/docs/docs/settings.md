@@ -9,6 +9,9 @@ description: The few settings Sroute has, and how to design your error pages.
 |---|---|
 | `debug` | `true` shows what went wrong. Only for your own computer |
 | `database` | `dsn`, `user` and `password` |
+| `public` | The folder visitors can open, when it isn't the site's own folder |
+
+Your own settings can live there too. Read them with `$site->setting('name')`.
 
 To keep passwords out of files, read them from the server: `'password' => getenv('DB_PASSWORD')`.
 
