@@ -1,220 +1,92 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Krag\Sroute;
 
-use Closure;
-use Krag\Sroute\Exception\RouteNotFoundException;
-use Krag\Sroute\Exception\MethodNotAllowedException;
-
+/** Matches an address to a route. It can be used by itself, without the rest of Sroute. */
 class Router
 {
-    /**
-     * @var Route[]
-     */
+    /** @var list<Route> */
     private array $routes = [];
-    private array $namedRoutes = [];
-    private string $basePath = '';
-    private array $middlewareAliases = [];
 
-    public function __construct()
+    public function get(string $path, mixed $handler): Route
     {
-        $this->detectBasePath();
+        return $this->add('GET', $path, $handler);
     }
 
-    private function detectBasePath()
+    public function post(string $path, mixed $handler): Route
     {
-        $scriptName = $_SERVER['SCRIPT_NAME'] ?? '';
-        $base = str_ends_with($scriptName, '/index.php')
-            ? dirname($scriptName)
-            : rtrim($scriptName, '/');
-        
-        if ($base === '\\' || $base === '/') {
-            $base = '';
-        }
-        $this->basePath = $base;
+        return $this->add('POST', $path, $handler);
     }
 
-    public function getBasePath(): string
+    public function put(string $path, mixed $handler): Route
     {
-        return $this->basePath;
+        return $this->add('PUT', $path, $handler);
     }
 
-    public function get(string $uri, $callback, ?string $classMethod = null): Route
+    public function patch(string $path, mixed $handler): Route
     {
-        return $this->addRoute('GET', $uri, $callback, $classMethod);
+        return $this->add('PATCH', $path, $handler);
     }
 
-    public function post(string $uri, $callback, ?string $classMethod = null): Route
+    public function delete(string $path, mixed $handler): Route
     {
-        return $this->addRoute('POST', $uri, $callback, $classMethod);
-    }
-    
-    public function put(string $uri, $callback, ?string $classMethod = null): Route
-    {
-        return $this->addRoute('PUT', $uri, $callback, $classMethod);
+        return $this->add('DELETE', $path, $handler);
     }
 
-    public function patch(string $uri, $callback, ?string $classMethod = null): Route
+    public function add(string $method, string $path, mixed $handler): Route
     {
-        return $this->addRoute('PATCH', $uri, $callback, $classMethod);
+        return $this->routes[] = new Route(strtoupper($method), self::clean($path), $handler);
     }
 
-    public function delete(string $uri, $callback, ?string $classMethod = null): Route
+    /** @return list<Route> */
+    public function all(): array
     {
-        return $this->addRoute('DELETE', $uri, $callback, $classMethod);
-    }
-
-    public function addRoute(string $method, string $uri, $callback, ?string $classMethod = null): Route
-    {
-        if ($uri === '' || $uri[0] !== '/') {
-            $uri = '/' . $uri;
-        }
-        
-        $route = new Route($method, $uri, $callback, $classMethod);
-        $this->routes[] = $route;
-        return $route;
-    }
-
-    public function aliasMiddleware(string $alias, string $class): self
-    {
-        $this->middlewareAliases[$alias] = $class;
-        return $this;
+        return $this->routes;
     }
 
     /**
-     * Alias for dispatch() to maintain backward compatibility or user preference.
+     * @return array{Route, array<string, string>}
+     *
+     * @throws HttpException 404 when nothing matches, 405 when only the method is wrong
      */
-    public function load()
+    public function match(string $method, string $path): array
     {
-        $this->dispatch();
-    }
-
-    public function dispatch()
-    {
-        $requestMethod = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-        $requestUri = strtok($_SERVER['REQUEST_URI'] ?? '/', '?');
-        $basePath = $this->getBasePath();
-
-        $matchedRoute = null;
-        $uriMatchedButMethodMismatch = false;
-
+        $method = strtoupper($method);
+        $path = self::clean($path);
+        $allowed = [];
         foreach ($this->routes as $route) {
-            // Register named routes for lookup
-            if ($route->name) {
-                $this->namedRoutes[$route->name] = $route;
+            $values = $route->match($path);
+            if ($values === null) {
+                continue;
             }
+            if ($route->method === $method || ($method === 'HEAD' && $route->method === 'GET')) {
+                return [$route, $values];
+            }
+            $allowed[$route->method] = true;
+        }
+        if ($allowed) {
+            if (isset($allowed['GET'])) {
+                $allowed['HEAD'] = true;
+            }
+            throw new HttpException(405, 'This address does not accept that kind of request.', ['Allow' => implode(', ', array_keys($allowed))]);
+        }
+        throw new HttpException(404, 'Page not found.');
+    }
 
-            $pattern = $this->uriPattern($basePath . $route->uri);
-
-            if (preg_match($pattern, $requestUri, $matches)) {
-                array_shift($matches); // Remove full match
-
-                if ($route->method === $requestMethod) {
-                    $this->handleRoute($route, $matches);
-                    return;
-                } else {
-                    $uriMatchedButMethodMismatch = true;
-                }
+    public function named(string $name): Route
+    {
+        foreach ($this->routes as $route) {
+            if ($route->name === $name) {
+                return $route;
             }
         }
-
-        if ($uriMatchedButMethodMismatch) {
-            throw new MethodNotAllowedException("Method Not Allowed");
-        } else {
-            throw new RouteNotFoundException("Route Not Found");
-        }
+        throw new SrouteException("There is no route named \"$name\".");
     }
 
-    private function handleRoute(Route $route, array $params)
+    private static function clean(string $path): string
     {
-        // Controller Handling
-        $callback = $route->callback;
-        
-        $finalCallable = function () use ($callback, $route, $params) {
-            if (is_callable($callback)) {
-                call_user_func($callback, ...$params);
-            } else {
-                // Handle "Controller@method" string format if passed as single string
-                if (is_string($callback) && strpos($callback, '@') !== false) {
-                    [$controllerClass, $method] = explode('@', $callback);
-                } else {
-                    $controllerClass = $callback;
-                    $method = $route->classMethod;
-                }
-
-                if (class_exists($controllerClass)) {
-                    $controller = new $controllerClass();
-                    if (method_exists($controller, $method)) {
-                        $controller->{$method}(...array_values($params));
-                    } else {
-                        throw new \Exception("Method '$method' not found in controller '$controllerClass'");
-                    }
-                } else {
-                     throw new \Exception("Controller '$controllerClass' not found.");
-                }
-            }
-        };
-
-        // Middleware Pipeline
-        $pipeline = array_reduce(
-            array_reverse($route->middleware),
-            function ($next, $middlewareAlias) {
-                $middlewareClass = $this->middlewareAliases[$middlewareAlias] ?? null;
-                // If not found in aliases, maybe it's a class name?
-                if (!$middlewareClass && class_exists($middlewareAlias)) {
-                    $middlewareClass = $middlewareAlias;
-                }
-
-                if ($middlewareClass && class_exists($middlewareClass)) {
-                    $middlewareInstance = new $middlewareClass();
-                    if (method_exists($middlewareInstance, 'handle')) {
-                        return function () use ($middlewareInstance, $next) {
-                            return $middlewareInstance->handle($next);
-                        };
-                    }
-                }
-                // If middleware not found or invalid, just return next (or throw exception)
-                // For now, we proceed.
-                return $next;
-            },
-            $finalCallable
-        );
-
-        $pipeline();
-    }
-
-    private function uriPattern(string $uri): string
-    {
-        return "#^" . preg_replace('/\{([^\/]+)\}/', '([^/]+)', $uri) . "$#";
-    }
-
-    public function route(string $name, array $params = []): string
-    {
-        // Populate namedRoutes if not already (in case dispatch wasn't called)
-        if (empty($this->namedRoutes)) {
-             foreach ($this->routes as $r) {
-                if ($r->name) {
-                    $this->namedRoutes[$r->name] = $r;
-                }
-             }
-        }
-
-        if (!isset($this->namedRoutes[$name])) {
-            throw new \Exception("Route name '$name' not found.");
-        }
-
-        $uri = $this->namedRoutes[$name]->uri;
-
-        foreach ($params as $key => $value) {
-            $uri = str_replace("{" . $key . "}", $value, $uri);
-        }
-
-        return $this->currentDomain() . $this->getBasePath() . $uri;
-    }
-
-    private function currentDomain(): string
-    {
-        $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-        return $protocol . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost');
+        return '/'.trim($path, '/');
     }
 }

@@ -1,0 +1,13 @@
+DirectoryIndex index.php index.html sroute.php
+RewriteEngine On
+
+# Files visitors must never open
+RewriteRule (^|/)\.(?!well-known(/|$)) - [F]
+RewriteRule ^(site|vendor)(/|$) - [F,NC]
+RewriteRule ^composer\.(json|lock)$ - [F,NC]
+RewriteRule \.(sqlite3?|db|sql|log|bak|old|ini|inc)$ - [F,NC]
+
+# Old files keep working. Every other address goes to Sroute.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ sroute.php [L]

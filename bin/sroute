@@ -1,0 +1,79 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use Krag\Sroute\Scanner;
+use Krag\Sroute\SrouteException;
+
+foreach ([$_composer_autoload_path ?? '', __DIR__.'/../vendor/autoload.php', __DIR__.'/../../../autoload.php'] as $file) {
+    if ($file !== '' && is_file($file)) {
+        require $file;
+        break;
+    }
+}
+$color = fn (string $text, string $code) => stream_isatty(STDOUT) && getenv('NO_COLOR') === false ? "\033[{$code}m$text\033[0m" : $text;
+$command = $argv[1] ?? 'help';
+$rest = array_values(array_filter(array_slice($argv, 2), fn ($a) => ! str_starts_with($a, '--')));
+
+try {
+    switch ($command) {
+        case 'init':
+            $folder = rtrim($rest[0] ?? getcwd(), '/');
+            if (! is_dir($folder)) {
+                throw new SrouteException("There is no folder at $folder.");
+            }
+            if (file_exists("$folder/site") || file_exists("$folder/sroute.php")) {
+                throw new SrouteException('This folder already has "site" or "sroute.php". Nothing was changed.');
+            }
+            mkdir("$folder/site/pages", 0755, true);
+            mkdir("$folder/site/views", 0755, true);
+            foreach (['sroute.php' => 'sroute.php', 'config.php' => 'site/config.php', 'hello.php' => 'site/pages/hello.php', 'hello.html' => 'site/views/hello.html', 'layout.html' => 'site/views/layout.html'] as $from => $to) {
+                copy(__DIR__."/../stubs/$from", "$folder/$to");
+                echo $color('added', '32')."  $to\n";
+            }
+            if (file_exists("$folder/.htaccess")) {
+                echo "\nYou already have a .htaccess, so it was not changed. Add these lines to it:\n\n".file_get_contents(__DIR__.'/../stubs/htaccess')."\n";
+            } else {
+                copy(__DIR__.'/../stubs/htaccess', "$folder/.htaccess");
+                echo $color('added', '32')."  .htaccess\n";
+            }
+            echo "\nYour old pages were not touched. Try it: vendor/bin/sroute start, then open /hello/you\n";
+            break;
+
+        case 'scan':
+            $report = (new Scanner)->folder($rest[0] ?? getcwd());
+            if (in_array('--json', $argv, true)) {
+                echo json_encode($report, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE)."\n";
+                break;
+            }
+            $total = ['danger' => 0, 'fix' => 0, 'tidy' => 0];
+            foreach ($report as $file) {
+                echo "\n".$color($file['file'], '1')."  {$file['lines']} lines\n";
+                foreach ($file['found'] as $item) {
+                    $total[$item['level']]++;
+                    echo '  '.$color(str_pad($item['level'], 7), ['danger' => '31', 'fix' => '33', 'tidy' => '36'][$item['level']]).' line '.str_pad((string) $item['line'], 5).$item['text']."\n";
+                }
+                echo $file['found'] ? '' : "  nothing found\n";
+            }
+            echo "\n".count($report)." files: {$total['danger']} danger, {$total['fix']} to fix, {$total['tidy']} to tidy. Start with the file at the top.\n";
+            echo "The scan reads patterns. It can miss problems, and some warnings may be fine.\n";
+            exit(in_array('--strict', $argv, true) && $total['danger'] ? 1 : 0);
+
+        case 'start':
+            if (! is_file('sroute.php')) {
+                throw new SrouteException('Run this in the folder that has sroute.php.');
+            }
+            $port = (int) ($rest[0] ?? 8000);
+            echo "Open http://localhost:$port  (Ctrl+C stops it). For your own computer only.\n";
+            passthru(escapeshellarg(PHP_BINARY)." -S localhost:$port sroute.php");
+            break;
+
+        default:
+            echo "Sroute\n\n  sroute scan [folder]    list old pages and risky lines (--json, --strict)\n  sroute init [folder]    add Sroute to an old site without changing it\n  sroute start [port]     try the site on your computer\n";
+            exit($command === 'help' || $command === '--help' ? 0 : 1);
+    }
+} catch (SrouteException $e) {
+    fwrite(STDERR, $color($e->getMessage(), '31')."\n");
+    exit(1);
+}

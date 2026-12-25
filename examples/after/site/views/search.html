@@ -1,0 +1,7 @@
+{% layout 'layout' %}
+<h1>Search</h1>
+<form><label>Look for <input name="q" value="{{ words }}"></label> <button>Search</button></form>
+{% if words %}
+<p>Results for {{ words }}</p>
+{% include 'list' %}
+{% endif %}

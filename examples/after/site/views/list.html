@@ -1,0 +1,7 @@
+<ul class="products">
+{% for p in products %}
+    <li><a href="{{ '/product'|link(p.id) }}">{{ p.name }}</a> <span>Rs {{ p.price|number }}</span></li>
+{% else %}
+    <li>Nothing here.</li>
+{% endfor %}
+</ul>

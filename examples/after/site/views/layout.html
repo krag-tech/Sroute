@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title|default('My Shop') }}</title>
+    <link rel="stylesheet" href="{{ '/css/new.css'|link }}">
+</head>
+<body>
+<nav><a href="{{ '/'|link }}">My Shop</a> <a href="{{ '/search'|link }}">Search</a> <a href="{{ '/contact'|link }}">Contact</a> <a href="{{ '/about.php'|link }}">About</a> <a href="{{ '/login.php'|link }}">Login</a></nav>
+<main>
+{% if notice %}<p class="notice" role="status">{{ notice }}</p>{% endif %}
+{{ content }}
+</main>
+</body>
+</html>

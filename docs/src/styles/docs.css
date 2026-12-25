@@ -1,0 +1,5 @@
+@import '@fontsource-variable/hanken-grotesk';
+@import '@fontsource-variable/jetbrains-mono';
+:root { --sl-font: 'Hanken Grotesk Variable'; --sl-font-mono: 'JetBrains Mono Variable'; --sl-color-accent-low: #0c3a2b; --sl-color-accent: #0d8a5f; --sl-color-accent-high: #a5ecd0; }
+:root[data-theme='light'] { --sl-color-accent-low: #d5f2e5; --sl-color-accent: #08704b; --sl-color-accent-high: #053d2a; }
+h1, h2, h3, .site-title { letter-spacing: -0.02em; }

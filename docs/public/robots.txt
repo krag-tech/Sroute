@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sroute.krag.lk/sitemap-index.xml

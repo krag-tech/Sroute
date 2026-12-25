@@ -1,0 +1,118 @@
+---
+import { Code } from 'astro:components';
+import '@fontsource-variable/hanken-grotesk';
+import '@fontsource-variable/jetbrains-mono';
+import Converter from '../components/Converter.astro';
+const theme = 'github-dark-default';
+const title = 'Sroute | Tidy an old PHP site one page at a time';
+const description = 'Add Sroute to a messy PHP site and convert it page by page. Old pages keep working. Clean addresses, templates, safe queries and forms, with no other packages.';
+const github = 'https://github.com/krag-tech/Sroute';
+const install = 'composer require krag/sroute';
+const routes = `$site->get('/', 'home')
+    ->replaces('/index.php');
+
+$site->get('/product/{id:int}', 'product')
+    ->replaces('/product.php');
+
+$site->form('/contact', 'contact')
+    ->replaces('/contact.php');`;
+const share = `return page('product', [
+    'product' => $product,
+    'cost' => $cost,        // never sent
+])->share('product');`;
+const json = `{
+  "product": {
+    "id": 5,
+    "name": "Clay teapot",
+    "price": 2400
+  }
+}`;
+const schema = JSON.stringify({ '@context': 'https://schema.org', '@type': 'SoftwareSourceCode', name: 'Sroute', description, codeRepository: github, programmingLanguage: 'PHP', license: 'https://opensource.org/license/mit', url: 'https://sroute.krag.lk/', author: { '@type': 'Organization', name: 'KRAG', url: 'https://krag.lk' } });
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title><meta name="description" content={description} />
+    <link rel="canonical" href="https://sroute.krag.lk/" /><link rel="icon" href="/favicon.svg" type="image/svg+xml" /><link rel="sitemap" href="/sitemap-index.xml" /><meta name="theme-color" content="#ffffff" />
+    <meta property="og:type" content="website" /><meta property="og:site_name" content="Sroute" /><meta property="og:title" content={title} /><meta property="og:description" content={description} /><meta property="og:url" content="https://sroute.krag.lk/" />
+    <meta property="og:image" content="https://sroute.krag.lk/share.jpg" /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:image:alt" content="Sroute. Tidy an old PHP site one page at a time." /><meta name="twitter:card" content="summary_large_image" />
+    <script is:inline type="application/ld+json" set:html={schema} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <nav class="wrap" aria-label="Main"><a class="logo" href="/"><img src="/favicon.svg" alt="" width="34" height="34" />Sroute</a><a href="/docs/">Docs</a><a href="/docs/convert-a-page/" class="wide">Tutorial</a><a href={github}>GitHub</a></nav>
+    <main id="main">
+      <div class="wrap top">
+        <h1>Your old PHP site can be tidy. Start with one page.</h1>
+        <div>
+          <p>Add Sroute to a messy site and convert it page by page. Everything you haven’t touched keeps working.</p>
+          <div class="cmd"><code>{install}</code><button type="button" data-copy={install}>Copy</button></div>
+          <a class="btn" href="/docs/install/">Get started</a><a class="text" href="/docs/convert-a-page/">Convert your first page</a>
+        </div>
+      </div>
+      <div class="wrap"><Converter /><p class="note">These are the real files and scan results of the <a href={`${github}/tree/master/examples`}>sample shop</a>.</p></div>
+
+      <section class="wrap two">
+        <div><h2>It goes on top, not instead</h2><p>Your server opens an old file if it exists. If it doesn’t, Sroute answers. So you move a page by writing the new one and deleting the old one.</p><p>Old addresses move to the new ones by themselves. Links, bookmarks and search results survive.</p><p>Both kinds of page share the same login, so nobody gets signed out halfway.</p></div>
+        <div class="code"><Code code={routes} lang="php" theme={theme} /></div>
+      </section>
+
+      <section class="tint"><div class="wrap">
+        <h2>The same shop, attacked twice</h2>
+        <p class="lead">We ran these against the sample shop before and after converting it. They are now part of Sroute’s tests.</p>
+        <div class="scroll"><table>
+          <thead><tr><th scope="col">What the visitor tries</th><th scope="col">Old page</th><th scope="col">Converted page</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">SQL typed into the search box</th><td class="bad">Shows every user’s password code</td><td class="good">“Nothing here.”</td></tr>
+            <tr><th scope="row">A script typed into the search box</th><td class="bad">Runs in the browser</td><td class="good">Shown as plain text</td></tr>
+            <tr><th scope="row">Another website sends the contact form</th><td class="bad">Accepted</td><td class="good">Refused, the token is missing</td></tr>
+          </tbody>
+        </table></div>
+        <p>You don’t switch these on. <a href="/docs/security/">See what is protected</a>, and what is still up to you.</p>
+      </div></section>
+
+      <section class="wrap two rev">
+        <div class="stack"><div class="code"><Code code={share} lang="php" theme={theme} /></div><div class="code"><Code code={json} lang="json" theme={theme} /></div></div>
+        <div><h2>Ready for a separate frontend</h2><p>A converted page keeps its data apart from its design. Name what may be shared, and the same address also answers React, Astro or a mobile app.</p><p>Only the names you list are sent.</p><a class="text" href="/docs/separate-frontend/">How to separate them</a></div>
+      </section>
+
+      <section class="wrap fit">
+        <h2>Is it for you?</h2>
+        <div class="cols"><div><h3>Use Sroute when</h3><ul><li>The site works, but everyone is afraid to change it</li><li>You can’t stop for months to rebuild</li><li>It runs on shared hosting with PHP 8.1 or newer</li><li>You want something you can learn in an afternoon</li></ul></div>
+        <div><h3>Use Laravel or Symfony when</h3><ul><li>You’re starting a large application from nothing</li><li>You need queues, scheduled jobs or a full database layer</li><li>Your team already knows them</li></ul></div></div>
+      </section>
+
+      <section class="end"><div class="wrap"><h2>See what your site is hiding</h2><p>The scan reads your files, lists the risky lines and changes nothing.</p><div class="cmd dark"><code>vendor/bin/sroute scan</code><button type="button" data-copy="vendor/bin/sroute scan">Copy</button></div><a class="btn light" href="/docs/install/">Get started</a></div></section>
+    </main>
+    <footer class="wrap"><p>Sroute is free and open source under the MIT licence. Made by <a href="https://krag.lk">KRAG</a> in Sri Lanka.</p><p><a href="/docs/">Docs</a><a href={github}>GitHub</a><a href="https://packagist.org/packages/krag/sroute">Packagist</a></p></footer>
+    <script>
+      for (const b of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) b.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(b.dataset.copy!); b.textContent = 'Copied'; } catch { b.textContent = 'Press Ctrl+C'; getSelection()!.selectAllChildren(b.previousElementSibling!); }
+        setTimeout(() => { b.textContent = 'Copy'; }, 1800);
+      });
+    </script>
+  </body>
+</html>
+<style is:global>
+  :root { --ink: #14172b; --soft: #4d5270; --tint: #e9ebf6; --green: #08704b; --red: #b23a0c; --sans: 'Hanken Grotesk Variable', system-ui, sans-serif; --mono: 'JetBrains Mono Variable', ui-monospace, monospace; }
+  *, ::before, ::after { box-sizing: border-box; } body { margin: 0; font: 1.125rem/1.6 var(--sans); color: var(--ink); background: #fff; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3, p, ul { margin: 0; } h1, h2 { font-weight: 800; letter-spacing: -0.035em; line-height: 1.05; text-wrap: balance; } h2 { font-size: clamp(2rem, 4vw, 3.1rem); }
+  button { font: inherit; border: 0; background: none; color: inherit; cursor: pointer; } a { color: inherit; } [hidden] { display: none !important; }
+  :focus-visible { outline: 3px solid #0d9a69; outline-offset: 3px; }
+  .wrap { width: min(100% - 2.5rem, 76rem); margin-inline: auto; } .skip { position: absolute; left: 1rem; top: -5rem; background: var(--ink); color: #fff; padding: 0.7rem 1rem; z-index: 9; } .skip:focus { top: 1rem; }
+  nav { display: flex; align-items: center; gap: clamp(1rem, 3vw, 2rem); min-height: 4.6rem; } nav a { text-decoration: none; font-weight: 600; padding: 0.6rem 0; } nav a:hover { color: var(--green); } .logo { display: flex; align-items: center; gap: 0.6rem; font-size: 1.35rem; font-weight: 800; margin-right: auto; letter-spacing: -0.03em; }
+  .top { display: grid; grid-template-columns: 1.45fr 1fr; gap: 2rem 4rem; align-items: end; padding: 2.5rem 0 2.8rem; } h1 { font-size: clamp(2.7rem, 6vw, 5rem); line-height: 0.98; } .top p { font-size: 1.25rem; line-height: 1.5; color: var(--soft); }
+  .cmd { display: flex; justify-content: space-between; align-items: center; gap: 1rem; background: var(--tint); border-radius: 10px; padding: 0.35rem 0.4rem 0.35rem 1rem; margin: 1.3rem 0 1.1rem; max-width: 27rem; } .cmd code { font: 500 0.95rem var(--mono); overflow-x: auto; white-space: nowrap; } .cmd button { min-height: 2.6rem; padding: 0 0.9rem; font-weight: 700; border-radius: 7px; background: #fff; } .cmd.dark { background: #0d1020; } .cmd.dark button { color: var(--ink); }
+  .btn { display: inline-flex; align-items: center; min-height: 3.1rem; padding: 0 1.4rem; border-radius: 10px; background: var(--ink); color: #fff; font-weight: 700; text-decoration: none; margin-right: 1.3rem; } .btn:hover { background: #2c3260; } .btn.light { background: #35d39a; color: #06281c; } .text { font-weight: 700; color: var(--green); text-underline-offset: 4px; display: inline-block; padding: 0.7rem 0; }
+  .note { margin-top: 0.8rem !important; color: var(--soft); font-size: 1rem; }
+  section.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem 4.5rem; align-items: center; padding: clamp(4.5rem, 9vw, 8rem) 0; } .two p { margin-top: 1.1rem; color: var(--soft); max-width: 34rem; }
+  .code pre { margin: 0; padding: 1.3rem 1.4rem; border-radius: 12px; background: var(--ink) !important; font: 0.93rem/1.75 var(--mono); overflow-x: auto; } .stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; } .code { min-width: 0; }
+  .tint { background: var(--tint); padding: clamp(4rem, 8vw, 7rem) 0; } .lead { margin: 1rem 0 2rem; color: var(--soft); max-width: 40rem; } .scroll { overflow-x: auto; margin-bottom: 1.6rem; } table { width: 100%; min-width: 40rem; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; } th, td { text-align: left; padding: 1.05rem 1.3rem; border-bottom: 1px solid #dcdfee; font-weight: 500; } thead th { font-weight: 700; } tr:last-child > * { border: 0; } .bad { color: var(--red); } .good { color: var(--green); }
+  .fit { padding: clamp(1rem, 3vw, 2rem) 0 clamp(4.5rem, 9vw, 8rem); } .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem 4.5rem; margin-top: 2.2rem; } h3 { font-size: 1.35rem; font-weight: 750; } .cols ul { list-style: none; padding: 0; margin-top: 0.8rem; } .cols li { padding: 0.8rem 0; border-top: 1px solid #dcdfee; }
+  .end { background: var(--ink); color: #fff; padding: clamp(4rem, 8vw, 7rem) 0; } .end p { margin-top: 1rem; color: #c9cee8; }
+  footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; padding: 2.2rem 0; color: var(--soft); font-size: 1rem; } footer p:last-child a { margin-left: 1.4rem; } footer a { display: inline-block; padding: 0.3rem 0; }
+  @media (max-width: 900px) { .top, section.two, .cols { grid-template-columns: minmax(0, 1fr); } .rev > :last-child { order: -1; } .top { padding-top: 1.5rem; } footer p:last-child a:first-child { margin-left: 0; } }
+  @media (max-width: 420px) { nav .wide { display: none; } }
+  @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
+</style>

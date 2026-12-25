@@ -1,19 +1,44 @@
 {
     "name": "krag/sroute",
-    "description": "Simple Routing Package",
-    "type": "package",
+    "description": "Tidy an old PHP site one page at a time. Clean addresses, templates, safe database queries and forms, with nothing else to install.",
+    "type": "library",
+    "keywords": ["router", "legacy", "php", "templates", "migration", "micro-framework"],
+    "homepage": "https://sroute.krag.lk",
     "license": "MIT",
-    "autoload": {
-        "psr-4": {
-            "Krag\\Sroute\\": "src/"
-        }
-    },
     "authors": [
         {
             "name": "Kenura R. Gunarathna",
             "email": "kenuragunarathna@gmail.com"
         }
     ],
-    "minimum-stability": "dev",
-    "require": {}
+    "support": {
+        "issues": "https://github.com/krag-tech/Sroute/issues",
+        "source": "https://github.com/krag-tech/Sroute",
+        "docs": "https://sroute.krag.lk/docs/"
+    },
+    "require": {
+        "php": ">=8.1",
+        "ext-json": "*",
+        "ext-mbstring": "*",
+        "ext-pdo": "*",
+        "ext-tokenizer": "*"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^10.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "Krag\\Sroute\\": "src/"
+        },
+        "files": ["src/functions.php"]
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Krag\\Sroute\\Tests\\": "tests/"
+        }
+    },
+    "bin": ["bin/sroute"],
+    "scripts": {
+        "test": "phpunit"
+    }
 }

@@ -1,0 +1,179 @@
+[
+    {
+        "file": "search.php",
+        "lines": 13,
+        "mixed": true,
+        "found": [
+            {
+                "level": "danger",
+                "line": 2,
+                "text": "What a visitor types is printed without cleaning it (XSS)"
+            },
+            {
+                "level": "danger",
+                "line": 6,
+                "text": "What a visitor types is printed without cleaning it (XSS)"
+            },
+            {
+                "level": "danger",
+                "line": 7,
+                "text": "What a visitor types goes straight into a database query (SQL injection)"
+            },
+            {
+                "level": "fix",
+                "line": 9,
+                "text": "Text from the database is printed without cleaning it. It may have come from a visitor"
+            },
+            {
+                "level": "tidy",
+                "line": 1,
+                "text": "Database work and page design are in the same file"
+            }
+        ]
+    },
+    {
+        "file": "contact.php",
+        "lines": 10,
+        "mixed": true,
+        "found": [
+            {
+                "level": "danger",
+                "line": 3,
+                "text": "What a visitor types goes straight into a database query (SQL injection)"
+            },
+            {
+                "level": "danger",
+                "line": 4,
+                "text": "What a visitor types is printed without cleaning it (XSS)"
+            },
+            {
+                "level": "fix",
+                "line": 1,
+                "text": "A form has no protection against being sent from another website (CSRF)"
+            },
+            {
+                "level": "tidy",
+                "line": 1,
+                "text": "Database work and page design are in the same file"
+            }
+        ]
+    },
+    {
+        "file": "login.php",
+        "lines": 11,
+        "mixed": true,
+        "found": [
+            {
+                "level": "danger",
+                "line": 4,
+                "text": "A password is stored with md5 or sha1. Use password_hash()"
+            },
+            {
+                "level": "danger",
+                "line": 5,
+                "text": "What a visitor types goes straight into a database query (SQL injection)"
+            },
+            {
+                "level": "fix",
+                "line": 1,
+                "text": "A form has no protection against being sent from another website (CSRF)"
+            },
+            {
+                "level": "tidy",
+                "line": 1,
+                "text": "Database work and page design are in the same file"
+            }
+        ]
+    },
+    {
+        "file": "product.php",
+        "lines": 12,
+        "mixed": true,
+        "found": [
+            {
+                "level": "danger",
+                "line": 4,
+                "text": "What a visitor types goes straight into a database query (SQL injection)"
+            },
+            {
+                "level": "fix",
+                "line": 8,
+                "text": "Text from the database is printed without cleaning it. It may have come from a visitor"
+            },
+            {
+                "level": "fix",
+                "line": 9,
+                "text": "Text from the database is printed without cleaning it. It may have come from a visitor"
+            },
+            {
+                "level": "fix",
+                "line": 10,
+                "text": "Text from the database is printed without cleaning it. It may have come from a visitor"
+            },
+            {
+                "level": "tidy",
+                "line": 1,
+                "text": "Database work and page design are in the same file"
+            }
+        ]
+    },
+    {
+        "file": "index.php",
+        "lines": 12,
+        "mixed": true,
+        "found": [
+            {
+                "level": "fix",
+                "line": 7,
+                "text": "Text from the database is printed without cleaning it. It may have come from a visitor"
+            },
+            {
+                "level": "tidy",
+                "line": 1,
+                "text": "Database work and page design are in the same file"
+            }
+        ]
+    },
+    {
+        "file": "admin.php",
+        "lines": 7,
+        "mixed": false,
+        "found": [
+            {
+                "level": "fix",
+                "line": 5,
+                "text": "Text from the database is printed without cleaning it. It may have come from a visitor"
+            }
+        ]
+    },
+    {
+        "file": "db.php",
+        "lines": 5,
+        "mixed": false,
+        "found": [
+            {
+                "level": "fix",
+                "line": 2,
+                "text": "A database password is written in this file. Move it to site/config.php"
+            }
+        ]
+    },
+    {
+        "file": "about.php",
+        "lines": 4,
+        "mixed": false,
+        "found": []
+    },
+    {
+        "file": "footer.php",
+        "lines": 2,
+        "mixed": false,
+        "found": []
+    },
+    {
+        "file": "header.php",
+        "lines": 3,
+        "mixed": false,
+        "found": []
+    }
+]

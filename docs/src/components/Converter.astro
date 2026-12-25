@@ -1,0 +1,106 @@
+---
+// Real files from the examples folder, before and after, with real scan results.
+import { Code } from 'astro:components';
+import scan from '../scan.json';
+const before = import.meta.glob('../../../examples/before/*.php', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const logic = import.meta.glob('../../../examples/after/site/pages/*.php', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const design = import.meta.glob('../../../examples/after/site/views/*.html', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const names: Record<string, { page: string; address: string }> = {
+  'product.php': { page: 'product', address: '/product/5' },
+  'search.php': { page: 'search', address: '/search' },
+  'contact.php': { page: 'contact', address: '/contact' },
+  'index.php': { page: 'home', address: '/' },
+};
+const files = Object.keys(names).map((file) => {
+  const { page, address } = names[file];
+  const found = scan.find((s) => s.file === file)!.found;
+  return { file, page, address, found, risky: found.filter((f) => f.level !== 'tidy').length, old: before[`../../../examples/before/${file}`].trim(), logic: logic[`../../../examples/after/site/pages/${page}.php`].trim(), design: design[`../../../examples/after/site/views/${page}.html`].trim() };
+});
+const rest = ['login.php', 'admin.php', 'about.php'];
+const theme = 'github-dark-default';
+---
+<div class="tool" data-tool>
+  <div class="files">
+    <p class="cap">Your site</p>
+    <div role="tablist" aria-label="Files of the old site" aria-orientation="vertical">
+      {files.map((f, i) => (
+        <button role="tab" id={`tab-${f.page}`} aria-controls={`panel-${f.page}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-page={f.page}>
+          <span class="name"><span data-old>{f.file}</span><span data-new hidden>{f.address}</span></span>
+          <span class="tag" data-risk>{f.risky} risky</span><span class="tag ok" data-ok hidden>tidy</span>
+        </button>
+      ))}
+    </div>
+    <ul>{rest.map((r) => <li>{r}<span class="tag still">still works</span></li>)}</ul>
+    <p class="count" role="status"><b data-count>0</b> of 7 pages converted. <span>All 7 still open.</span></p>
+  </div>
+  <div class="work">
+    {files.map((f, i) => (
+      <section role="tabpanel" id={`panel-${f.page}`} aria-labelledby={`tab-${f.page}`} hidden={i !== 0} data-panel={f.page}>
+        <div data-before>
+          <header><h3>{f.file}</h3><button class="go" data-convert>Convert this page</button></header>
+          <div class="old"><Code code={f.old} lang="php" theme={theme} /></div>
+          <ul class="found">{f.found.map((x) => <li class={x.level}><b>line {x.line}</b> {x.text}</li>)}</ul>
+        </div>
+        <div data-after hidden>
+          <header><h3>{f.address}</h3><button class="back" data-undo>Show the old file</button></header>
+          <div class="pair">
+            <figure><figcaption>What it does <span>site/pages/{f.page}.php</span></figcaption><Code code={f.logic} lang="php" theme={theme} /></figure>
+            <figure><figcaption>How it looks <span>site/views/{f.page}.html</span></figcaption><Code code={f.design} lang="twig" theme={theme} /></figure>
+          </div>
+          <p class="moved"><code>{f.file}</code> now sends visitors to <code>{f.address}</code>, so old links keep working.</p>
+        </div>
+      </section>
+    ))}
+  </div>
+</div>
+<script>
+  const tool = document.querySelector<HTMLElement>('[data-tool]')!;
+  const tabs = [...tool.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+  const done = new Set<string>();
+  const open = (tab: HTMLButtonElement, focus = false) => {
+    for (const t of tabs) { const on = t === tab; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; }
+    for (const p of tool.querySelectorAll<HTMLElement>('[data-panel]')) p.hidden = p.dataset.panel !== tab.dataset.page;
+    if (focus) tab.focus();
+  };
+  const set = (page: string, tidy: boolean) => {
+    if (tidy) done.add(page); else done.delete(page);
+    const tab = tabs.find((t) => t.dataset.page === page)!;
+    const panel = tool.querySelector<HTMLElement>(`[data-panel="${page}"]`)!;
+    for (const [s, on] of [['[data-old]', !tidy], ['[data-risk]', !tidy], ['[data-new]', tidy], ['[data-ok]', tidy]] as const) tab.querySelector<HTMLElement>(s)!.hidden = !on;
+    panel.querySelector<HTMLElement>('[data-before]')!.hidden = tidy;
+    panel.querySelector<HTMLElement>('[data-after]')!.hidden = !tidy;
+    panel.querySelector<HTMLElement>(tidy ? '[data-undo]' : '[data-convert]')!.focus({ preventScroll: true });
+    tool.querySelector('[data-count]')!.textContent = String(done.size);
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => open(t));
+    t.addEventListener('keydown', (e) => {
+      const to = { ArrowDown: i + 1, ArrowRight: i + 1, ArrowUp: i - 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      open(tabs[(to + tabs.length) % tabs.length], true);
+    });
+  });
+  for (const b of tool.querySelectorAll<HTMLElement>('[data-convert]')) b.addEventListener('click', () => set(b.closest<HTMLElement>('[data-panel]')!.dataset.panel!, true));
+  for (const b of tool.querySelectorAll<HTMLElement>('[data-undo]')) b.addEventListener('click', () => set(b.closest<HTMLElement>('[data-panel]')!.dataset.panel!, false));
+</script>
+<style>
+  .tool { display: grid; grid-template-columns: 17.5rem minmax(0, 1fr); background: var(--ink); color: #fff; border-radius: 14px; overflow: hidden; min-height: 33rem; }
+  .files { background: #1d2140; padding: 1.2rem 0.8rem; display: flex; flex-direction: column; }
+  .cap { padding: 0 0.7rem 0.6rem; color: #b8bedd; font-size: 0.95rem; }
+  [role='tab'], .files li { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; width: 100%; min-height: 2.9rem; padding: 0.4rem 0.7rem; border-radius: 8px; color: #fff; font: 500 0.95rem var(--mono); text-align: left; }
+  [role='tab']:hover { background: #2a2f57; } [role='tab'][aria-selected='true'] { background: #363c6d; }
+  .files ul { list-style: none; border-top: 1px solid #363c6d; margin-top: 0.6rem; padding: 0.6rem 0 0; } .files li { color: #b8bedd; }
+  .tag { font: 600 0.8rem var(--sans); color: #ffb08c; white-space: nowrap; } .tag.ok { color: #5fe0b0; } .tag.still { color: #b8bedd; font-weight: 500; }
+  .count { margin-top: auto; padding: 1.2rem 0.7rem 0; line-height: 1.4; } .count b { font-size: 1.15rem; color: #5fe0b0; } .count span { color: #b8bedd; }
+  .work { padding: 1.3rem 1.5rem 1.6rem; min-width: 0; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; } h3 { font: 600 1.15rem var(--mono); }
+  .go, .back { min-height: 2.8rem; padding: 0 1.2rem; border-radius: 8px; font-weight: 700; } .go { background: #35d39a; color: #06281c; } .go:hover { background: #62e5b5; } .back { box-shadow: inset 0 0 0 1.5px #5b628f; color: #fff; }
+  .tool :global(pre) { margin: 0; padding: 1rem 1.1rem; border-radius: 10px; background: #0d1020 !important; font: 0.86rem/1.65 var(--mono); overflow-x: auto; }
+  .found { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: 0.3rem; font-size: 0.97rem; } .found b { font: 600 0.86rem var(--mono); margin-right: 0.5rem; color: #b8bedd; } .danger { color: #ff9d78; } .fix { color: #ffd08a; } .tidy { color: #c5cbe8; }
+  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; } figure { margin: 0; min-width: 0; } figcaption { font-weight: 700; margin-bottom: 0.5rem; } figcaption span { display: block; font: 400 0.85rem var(--mono); color: #b8bedd; }
+  [data-after]:not([hidden]) figure { animation: part 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; } [data-after] figure:first-child { --from: 2.5rem; } [data-after] figure:last-child { --from: -2.5rem; }
+  @keyframes part { from { transform: translateX(var(--from)); opacity: 0; } }
+  .moved { margin-top: 1rem; color: #d6daf0; } .moved code { font: 0.9rem var(--mono); color: #fff; }
+  @media (max-width: 900px) { .tool { grid-template-columns: minmax(0, 1fr); } .pair { grid-template-columns: minmax(0, 1fr); } .work { padding: 1.2rem 1rem; } header { flex-wrap: wrap; } }
+</style>

@@ -1,0 +1,9 @@
+{% layout 'layout' %}
+<h1>Contact</h1>
+<form method="post">
+    {% csrf %}
+    <label>Name <input name="name" value="{{ old.name }}"></label> {% if errors.name %}<em>{{ errors.name }}</em>{% endif %}
+    <label>Email <input name="email" type="email" value="{{ old.email }}"></label> {% if errors.email %}<em>{{ errors.email }}</em>{% endif %}
+    <label>Message <textarea name="message" rows="5">{{ old.message }}</textarea></label> {% if errors.message %}<em>{{ errors.message }}</em>{% endif %}
+    <button>Send</button>
+</form>
