@@ -1,5 +1,7 @@
 # Sroute
 
+[![The Sroute website](.github/cover.webp)](https://sroute.krag.lk)
+
 **Tidy an old PHP site one page at a time.**
 
 Add Sroute to a messy PHP site and convert it page by page. Old pages keep working at their old addresses until you replace them. It needs PHP 8.1 and has no other packages.
